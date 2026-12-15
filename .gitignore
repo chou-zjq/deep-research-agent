@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/
+
+# Logs
+*.log
+logs/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Evaluation outputs
+# 逐题 JSON 体积大且每次跑都不同，不入库；但 Markdown 报告是交付物，要入库
+evaluation/results/*.json
+evaluation/results/*.jsonl
+evaluation/results/*.log
+!evaluation/results/.gitkeep
+!evaluation/results/*.md
+
+# 运行时数据（SQLite / checkpoint / 导出）不入库，仅保留目录
+data/
+!backend/data/
+!backend/data/.gitkeep
+# UI 验证脚本的截图输出（临时产物，不入库）
+.verify-out/
+frontend/.verify-out/

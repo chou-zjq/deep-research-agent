@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+/* 主题：.dark 挂在 <html>，默认跟随系统，用户可手动覆盖。
+   用 @custom-variant 接管 dark: 变体，避免出现「系统深色 + 手动浅色」不一致。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* 字号阶梯：辅助文字 12px 封底，正文 14px，行高统一 1.75 */
+  --fs-caption: 12px;
+  --fs-meta: 13px;
+  --fs-body: 14px;
+  --fs-title: 16px;
+  --fs-display: 20px;
+  --lh-body: 1.75;
+  --lh-tight: 1.5;
+
+  /* 间距阶梯：4 / 8 / 12 / 16 / 24 / 32 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  /* 圆角令牌与组件里实际用的 rounded-xl(12px) / rounded-lg(8px) 对齐，
+     这样把 class 换成令牌时视觉零变化。 */
+  --r-card: 12px;
+  --r-control: 8px;
+
+  /* 品牌渐变：logo、进度条、强调背景共用同一套色 */
+  --brand-from: #8b5cf6;
+  --brand-to: #0ea5e9;
+
+  /* 语义色：图表与自定义控件读取，深浅各一套，不再硬编码 */
+  --app-bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --border: #e6e9ef;
+  --text-primary: #1b1f27;
+  --text-secondary: #566074;
+  --text-tertiary: #8a93a3;
+  --accent: #6d5ce7;
+  --accent-soft: #f1eeff;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #e6e9ef;
+}
+
+.dark {
+  color-scheme: dark;
+  --app-bg: #0d1118;
+  --surface: #161b24;
+  --surface-muted: #121722;
+  --border: #272e3b;
+  --text-primary: #e9ecf3;
+  --text-secondary: #aab3c3;
+  --text-tertiary: #838ea1;
+  --accent: #a394ff;
+  --accent-soft: #232043;
+  --chart-grid: #2c3543;
+  --chart-axis: #8c97a9;
+  --chart-tooltip-bg: #161b24;
+  --chart-tooltip-border: #272e3b;
+}
+
+/* ── Tailwind 主题桥接 ────────────────────────────────────────────
+   组件层过去直接写 text-[13px] / rounded-xl / slate-* 字面量，
+   上面这套语义令牌没有任何组件引用，等于两套并行体系。
+   这里把令牌暴露成工具类；用 @theme inline 让工具类直接引用变量，
+   这样 .dark 切换时颜色自动跟随，组件里不必再写一遍 dark: 前缀。 */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--border);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+
+  --text-caption: var(--fs-caption);
+  --text-meta: var(--fs-meta);
+  --text-body: var(--fs-body);
+  --text-title: var(--fs-title);
+  --text-display: var(--fs-display);
+
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+}
+
+/* 品牌渐变背景：与 EmptyState 的 logo、ProgressBar 的进度条同色 */
+@utility bg-brand {
+  background-image: linear-gradient(to bottom right, var(--brand-from), var(--brand-to));
+}
+
+/* 横向版本：进度条用 */
+@utility bg-brand-x {
+  background-image: linear-gradient(to right, var(--brand-from), var(--brand-to));
+}
+
+/* ── 动效 ──────────────────────────────────────────────────────────
+   抽屉 / 对话框过去是条件渲染瞬时出现，全项目只有进度条有 duration。
+   时长统一 150–180ms；系统开启「减少动态效果」时由下面的
+   prefers-reduced-motion 兜底把时长压到 0.01ms，不需要额外 motion-safe。 */
+@keyframes dra-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dra-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dra-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dra-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-fade-in {
+  animation: dra-fade-in 150ms ease-out both;
+}
+
+@utility animate-slide-in-right {
+  animation: dra-slide-in-right 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility animate-slide-in-left {
+  animation: dra-slide-in-left 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility animate-pop-in {
+  animation: dra-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui,
+    -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  background: var(--app-bg);
+  color: var(--text-primary);
+}
+
+/* 报告正文的阅读节奏：行高、段距、标题字距统一由这里兜底 */
+.report-prose p,
+.report-prose li {
+  line-height: var(--lh-body);
+}
+
+.report-prose h2,
+.report-prose h3,
+.report-prose h4 {
+  letter-spacing: -0.01em;
+}
+
+/* 滚动条不抢内容注意力 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* 键盘可达性：保留明确的焦点环（改版前就有，不能丢） */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 尊重系统的「减少动态效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

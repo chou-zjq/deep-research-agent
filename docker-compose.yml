@@ -1,0 +1,42 @@
+# 构建上下文 = 仓库根目录
+# 用法：
+#   docker build -t deep-research-agent .
+#   docker run -d --name dra -p 8000:8000 \
+#     -e DEFAULT_API_KEY=sk-xxx \
+#     -v dra-data:/data \
+#     deep-research-agent
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: deep-research-agent:latest
+    container_name: dra-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DEFAULT_PROVIDER: ${DEFAULT_PROVIDER:-agnes}
+      DEFAULT_BASE_URL: ${DEFAULT_BASE_URL:-https://apihub.agnes-ai.com/v1}
+      DEFAULT_MODEL: ${DEFAULT_MODEL:-agnes-2.5-flash}
+      DEFAULT_API_KEY: ${DEFAULT_API_KEY:-}
+      DATABASE_URL: sqlite:////data/app.db
+      MAX_STEPS: "40"
+      MAX_TOOL_CALLS: "60"
+      MAX_ROUNDS: "3"
+    volumes:
+      # SQLite 落在命名卷，容器重建数据仍在
+      - dra-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4); sys.exit(0 if r.status==200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  dra-data:

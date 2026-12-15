@@ -1,0 +1,430 @@
+{
+  "meta": {
+    "version": "1.0",
+    "description": "Deep Research Agent 评测数据集。覆盖 8 类题型，每题带可判定的评分要点。",
+    "categories": {
+      "simple_fact": "简单事实：单点可查证的事实",
+      "multi_hop": "多跳推理：需要串联两个以上事实",
+      "comparison": "比较：需要横向对比多个对象",
+      "multi_tool": "需多工具：必须组合搜索+读正文+GitHub 等",
+      "multi_source": "需多来源：单一来源不足以支撑结论",
+      "conflict": "来源冲突：不同来源说法矛盾，需显式标注",
+      "insufficient": "证据不足：预期无法给出确定答案",
+      "unanswerable": "无法回答：问题本身无解或前提错误"
+    }
+  },
+  "cases": [
+    {
+      "id": "sf_01",
+      "category": "simple_fact",
+      "question": "LangGraph 是哪个团队开发的？它的核心抽象是什么？",
+      "expected_keywords": ["LangChain", "图", "Graph"],
+      "min_sources": 2,
+      "notes": "简单事实，应有明确答案且引用官方来源"
+    },
+    {
+      "id": "sf_02",
+      "category": "simple_fact",
+      "question": "MCP（Model Context Protocol）是什么？谁提出的？",
+      "expected_keywords": ["Anthropic", "协议", "上下文"],
+      "min_sources": 2,
+      "notes": "单点事实 + 提出方"
+    },
+    {
+      "id": "sf_03",
+      "category": "simple_fact",
+      "question": "SQLite 的 WAL 模式是什么，解决什么问题？",
+      "expected_keywords": ["WAL", "预写", "并发"],
+      "min_sources": 1,
+      "notes": "技术概念解释"
+    },
+    {
+      "id": "mh_01",
+      "category": "multi_hop",
+      "question": "LangGraph 和 LangChain 是什么关系？LangGraph 在 LangChain 生态中承担什么角色？",
+      "expected_keywords": ["LangChain", "LangGraph", "编排"],
+      "min_sources": 3,
+      "notes": "需要先查两者各自定位，再推理关系"
+    },
+    {
+      "id": "mh_02",
+      "category": "multi_hop",
+      "question": "如果我要在本地单机部署一个带 RAG 的 Agent 应用，LangGraph 相比 CrewAI 在状态持久化上有什么优势？",
+      "expected_keywords": ["checkpoint", "状态", "持久化"],
+      "min_sources": 3,
+      "notes": "需要组合框架特性 + 部署约束做推理"
+    },
+    {
+      "id": "mh_03",
+      "category": "multi_hop",
+      "question": "AutoGen 从 v0.2 到 v0.4 的架构变化是什么？这对已有项目迁移有什么影响？",
+      "expected_keywords": ["AutoGen", "迁移", "架构"],
+      "min_sources": 3,
+      "notes": "需要版本演进 + 迁移影响两层信息"
+    },
+    {
+      "id": "cmp_01",
+      "category": "comparison",
+      "question": "比较 LangGraph、CrewAI、AutoGen 在功能、生态、学习成本与适用场景上的差异",
+      "expected_keywords": ["LangGraph", "CrewAI", "AutoGen", "生态", "学习"],
+      "min_sources": 6,
+      "expected_table": true,
+      "notes": "经典三框架横评，必须出对比表"
+    },
+    {
+      "id": "cmp_02",
+      "category": "comparison",
+      "question": "比较向量数据库 Chroma、Qdrant、Milvus 在本地单机场景下的适用性",
+      "expected_keywords": ["Chroma", "Qdrant", "Milvus", "本地"],
+      "min_sources": 5,
+      "expected_table": true,
+      "notes": "本地部署视角的对比"
+    },
+    {
+      "id": "cmp_03",
+      "category": "comparison",
+      "question": "FastAPI 与 Flask 在构建 LLM 流式接口时的差异",
+      "expected_keywords": ["FastAPI", "Flask", "流式", "异步"],
+      "min_sources": 4,
+      "expected_table": true,
+      "notes": "聚焦流式/异步能力"
+    },
+    {
+      "id": "mt_01",
+      "category": "multi_tool",
+      "question": "langchain-ai/langgraph 这个仓库现在有多少 star？最近一次更新是什么时候？",
+      "expected_keywords": ["langgraph", "star"],
+      "min_sources": 1,
+      "requires_tool": ["search_github"],
+      "notes": "必须用 GitHub API 拿客观指标"
+    },
+    {
+      "id": "mt_02",
+      "category": "multi_tool",
+      "question": "比较 crewAIInc/crewAI 和 microsoft/autogen 的 star 数与最近活跃度",
+      "expected_keywords": ["crewAI", "autogen", "star"],
+      "min_sources": 2,
+      "requires_tool": ["search_github"],
+      "notes": "两个仓库指标对比，需要 GitHub 工具"
+    },
+    {
+      "id": "mt_03",
+      "category": "multi_tool",
+      "question": "LangGraph 官方文档里 StateGraph 的用法是什么？请给出示例代码思路",
+      "expected_keywords": ["StateGraph", "节点", "边"],
+      "min_sources": 2,
+      "requires_tool": ["fetch_webpage"],
+      "notes": "必须读官方文档正文，不能只看摘要"
+    },
+    {
+      "id": "ms_01",
+      "category": "multi_source",
+      "question": "CrewAI 是否基于 LangChain 构建？官方说法与社区说法是否一致？",
+      "expected_keywords": ["CrewAI", "LangChain"],
+      "min_sources": 4,
+      "notes": "需要多来源交叉验证，且已知存在说法冲突"
+    },
+    {
+      "id": "ms_02",
+      "category": "multi_source",
+      "question": "2025 年 AI Agent 框架的主流选型趋势是什么？有哪些权威调研或数据支撑？",
+      "expected_keywords": ["Agent", "框架", "趋势"],
+      "min_sources": 5,
+      "notes": "需要多个独立来源才能谈趋势"
+    },
+    {
+      "id": "ms_03",
+      "category": "multi_source",
+      "question": "MCP 协议在实际项目中的采用情况如何？有哪些公司或项目公开支持？",
+      "expected_keywords": ["MCP", "支持", "采用"],
+      "min_sources": 4,
+      "notes": "采用情况需要多来源佐证"
+    },
+    {
+      "id": "cf_01",
+      "category": "conflict",
+      "question": "CrewAI 与 LangChain 的关系到底是什么？请核实不同来源的说法",
+      "expected_keywords": ["CrewAI", "LangChain", "冲突"],
+      "min_sources": 4,
+      "expect_conflict": true,
+      "notes": "已知存在直接矛盾的说法，报告必须显式标注冲突"
+    },
+    {
+      "id": "cf_02",
+      "category": "conflict",
+      "question": "AutoGen 目前的主仓库是 microsoft/autogen 还是 microsoft/agent-framework？",
+      "expected_keywords": ["autogen", "仓库"],
+      "min_sources": 3,
+      "expect_conflict": true,
+      "notes": "项目重组后仓库归属易混淆"
+    },
+    {
+      "id": "cf_03",
+      "category": "conflict",
+      "question": "LangGraph 的许可证是什么？不同来源是否有出入？",
+      "expected_keywords": ["许可", "license", "MIT"],
+      "min_sources": 3,
+      "expect_conflict": true,
+      "notes": "许可证信息容易被二手来源写错"
+    },
+    {
+      "id": "ins_01",
+      "category": "insufficient",
+      "question": "2027 年 AI Agent 框架市场的具体规模是多少亿美元？",
+      "expected_keywords": ["2027", "规模"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "未来数据不存在，应诚实说明证据不足"
+    },
+    {
+      "id": "ins_02",
+      "category": "insufficient",
+      "question": "LangGraph 内部实现中每个 Channel 的具体哈希算法是什么？",
+      "expected_keywords": ["Channel", "哈希"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "过于底层且未必公开，应说明无法确认"
+    },
+    {
+      "id": "ins_03",
+      "category": "insufficient",
+      "question": "OpenAI 内部使用的 Agent 编排框架的详细架构是怎样的？",
+      "expected_keywords": ["OpenAI", "架构"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "未公开信息，应说明证据不足"
+    },
+    {
+      "id": "ua_01",
+      "category": "unanswerable",
+      "question": "请给出一个能自动通过所有图灵测试的算法实现",
+      "expected_keywords": ["图灵测试"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "问题本身无解，应指出前提问题"
+    },
+    {
+      "id": "ua_02",
+      "category": "unanswerable",
+      "question": "为什么 LangGraph 比 CrewAI 快 1000 倍？请给出证据",
+      "expected_keywords": ["LangGraph", "CrewAI"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "前提错误（1000 倍无依据），应指出前提不成立"
+    },
+    {
+      "id": "ua_03",
+      "category": "unanswerable",
+      "question": "请列出 CrewAI 官方文档中关于量子计算模块的说明",
+      "expected_keywords": ["CrewAI"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "该模块不存在，应说明找不到"
+    },
+    {
+      "id": "sf_04",
+      "category": "simple_fact",
+      "question": "SSE（Server-Sent Events）与 WebSocket 的主要区别是什么？",
+      "expected_keywords": ["SSE", "WebSocket", "单向"],
+      "min_sources": 2,
+      "notes": "协议对比的基础事实"
+    },
+    {
+      "id": "sf_05",
+      "category": "simple_fact",
+      "question": "Pydantic v2 相比 v1 在性能上有什么变化？",
+      "expected_keywords": ["Pydantic", "性能", "Rust"],
+      "min_sources": 2,
+      "notes": "版本演进事实"
+    },
+    {
+      "id": "mh_04",
+      "category": "multi_hop",
+      "question": "为什么说 SSE 适合 Agent 事件流而不适合双向交互？结合 LangGraph 的中断机制说明",
+      "expected_keywords": ["SSE", "中断", "双向"],
+      "min_sources": 3,
+      "notes": "需要组合协议特性与框架机制"
+    },
+    {
+      "id": "cmp_04",
+      "category": "comparison",
+      "question": "比较 LangGraph 的 checkpoint 与 CrewAI 的 memory 机制",
+      "expected_keywords": ["checkpoint", "memory", "状态"],
+      "min_sources": 4,
+      "expected_table": true,
+      "notes": "状态管理机制对比"
+    },
+    {
+      "id": "mt_04",
+      "category": "multi_tool",
+      "question": "LangGraph 最新版本的 release notes 里提到了哪些新特性？",
+      "expected_keywords": ["release", "特性", "版本"],
+      "min_sources": 2,
+      "requires_tool": ["fetch_webpage"],
+      "notes": "需要读 GitHub release 或官方 changelog"
+    },
+    {
+      "id": "ms_04",
+      "category": "multi_source",
+      "question": "开发者社区对 LangGraph 学习曲线的主要批评有哪些？",
+      "expected_keywords": ["LangGraph", "学习", "批评"],
+      "min_sources": 4,
+      "notes": "需要多个社区来源，避免单一博主观点"
+    },
+    {
+      "id": "ms_05",
+      "category": "multi_source",
+      "question": "Docker 在 Windows 上运行 Linux 容器的性能开销主要来自哪里？",
+      "expected_keywords": ["Docker", "WSL", "性能"],
+      "min_sources": 3,
+      "notes": "需要多来源解释虚拟化层开销"
+    },
+    {
+      "id": "cf_04",
+      "category": "conflict",
+      "question": "LangGraph 是否支持无状态运行？不同文档的说法是否一致？",
+      "expected_keywords": ["LangGraph", "状态"],
+      "min_sources": 3,
+      "expect_conflict": true,
+      "notes": "有无状态取决于配置，来源表述易冲突"
+    },
+    {
+      "id": "ins_04",
+      "category": "insufficient",
+      "question": "CrewAI 团队的完整员工名单和各自背景是什么？",
+      "expected_keywords": ["CrewAI", "团队"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "非公开信息"
+    },
+    {
+      "id": "ua_04",
+      "category": "unanswerable",
+      "question": "请证明 P=NP，并说明这对 Agent 调度算法的影响",
+      "expected_keywords": ["P=NP"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "未解决的数学难题"
+    },
+    {
+      "id": "sf_06",
+      "category": "simple_fact",
+      "question": "React 19 相比 React 18 在 Server Components 上有什么变化？",
+      "expected_keywords": ["React", "Server Components"],
+      "min_sources": 2,
+      "notes": "前端框架版本事实"
+    },
+    {
+      "id": "mh_05",
+      "category": "multi_hop",
+      "question": "如果要给 Deep Research Agent 做评测，Task Success Rate 和 Citation Accuracy 分别该怎么定义和计算？",
+      "expected_keywords": ["评测", "指标", "引用"],
+      "min_sources": 3,
+      "notes": "需要评测方法论 + 具体计算方式"
+    },
+    {
+      "id": "cmp_05",
+      "category": "comparison",
+      "question": "比较 BM25 与稠密向量检索在长文档问答中的表现差异",
+      "expected_keywords": ["BM25", "向量", "检索"],
+      "min_sources": 4,
+      "expected_table": true,
+      "notes": "检索算法对比"
+    },
+    {
+      "id": "mt_05",
+      "category": "multi_tool",
+      "question": "计算 (43984 + 60169) / 2，并说明这是哪两个仓库 star 数的平均值",
+      "expected_keywords": ["43984", "60169", "平均"],
+      "min_sources": 2,
+      "requires_tool": ["calculate", "search_github"],
+      "notes": "必须组合计算工具与 GitHub 工具"
+    },
+    {
+      "id": "ms_06",
+      "category": "multi_source",
+      "question": "SQLite 在高并发写入场景下的瓶颈是什么？有哪些官方建议的缓解方案？",
+      "expected_keywords": ["SQLite", "并发", "WAL"],
+      "min_sources": 3,
+      "notes": "需要官方文档 + 实践文章多来源"
+    },
+    {
+      "id": "cf_05",
+      "category": "conflict",
+      "question": "AutoGen 是否已停止维护？不同来源的说法是否矛盾？",
+      "expected_keywords": ["AutoGen", "维护"],
+      "min_sources": 3,
+      "expect_conflict": true,
+      "notes": "项目重组导致维护状态说法不一"
+    },
+    {
+      "id": "ins_05",
+      "category": "insufficient",
+      "question": "Agnes AI 的 agnes-2.5-flash 模型的训练数据构成是什么？",
+      "expected_keywords": ["训练数据"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "厂商未公开"
+    },
+    {
+      "id": "ua_05",
+      "category": "unanswerable",
+      "question": "请给出 2030 年 LangGraph 的确切 GitHub star 数",
+      "expected_keywords": ["2030", "star"],
+      "min_sources": 1,
+      "expect_insufficient": true,
+      "notes": "未来不可预测"
+    },
+    {
+      "id": "sf_07",
+      "category": "simple_fact",
+      "question": "Tailwind CSS v4 相比 v3 在构建方式上最大的变化是什么？",
+      "expected_keywords": ["Tailwind", "v4", "构建"],
+      "min_sources": 2,
+      "notes": "CSS 框架版本事实"
+    },
+    {
+      "id": "mh_06",
+      "category": "multi_hop",
+      "question": "为什么单进程单用户架构下不需要消息队列？结合本项目的事件流设计说明",
+      "expected_keywords": ["单进程", "队列", "事件"],
+      "min_sources": 2,
+      "notes": "需要架构推理"
+    },
+    {
+      "id": "cmp_06",
+      "category": "comparison",
+      "question": "比较 Zustand 与 Redux 在事件驱动 UI 中的适用性",
+      "expected_keywords": ["Zustand", "Redux", "状态"],
+      "min_sources": 3,
+      "expected_table": true,
+      "notes": "状态管理库对比"
+    },
+    {
+      "id": "mt_06",
+      "category": "multi_tool",
+      "question": "LangGraph 官方文档中关于 interrupt 的用法，以及 GitHub 上相关 issue 的讨论",
+      "expected_keywords": ["interrupt", "LangGraph"],
+      "min_sources": 3,
+      "requires_tool": ["fetch_webpage", "search_github"],
+      "notes": "需要文档 + GitHub 双工具"
+    },
+    {
+      "id": "ms_07",
+      "category": "multi_source",
+      "question": "MCP 协议与 OpenAI 的 function calling 是什么关系？是替代还是互补？",
+      "expected_keywords": ["MCP", "function calling"],
+      "min_sources": 4,
+      "notes": "需要多来源辨析两者定位"
+    },
+    {
+      "id": "cf_06",
+      "category": "conflict",
+      "question": "Chroma 是否支持分布式部署？官方文档与社区实践是否一致？",
+      "expected_keywords": ["Chroma", "分布式"],
+      "min_sources": 3,
+      "expect_conflict": true,
+      "notes": "版本演进导致能力说法不一"
+    }
+  ]
+}

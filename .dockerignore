@@ -1,0 +1,36 @@
+# 构建与运行上下文排除（保持镜像小、构建快）
+
+# 依赖与构建产物
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+
+# 运行数据（SQLite / checkpoint / 日志）
+backend/data/
+data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# 评测结果（体积大且含运行时数据）
+evaluation/results/
+
+# 环境与密钥
+.env
+.env.*
+
+# 文档与截图不进镜像
+docs/
+*.md
+!backend/**/*.md
+
+# Git / 编辑器
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
